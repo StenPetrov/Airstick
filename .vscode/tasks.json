@@ -1,0 +1,10 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {"label":"Airstick: build", "type":"shell", "command":"./tools/idf.ps1 build", "group":{"kind":"build","isDefault":true}, "problemMatcher":["$gcc"]},
+    {"label":"Airstick: host tests", "type":"shell", "command":"./tools/test.ps1", "group":"test", "problemMatcher":[]},
+    {"label":"Airstick: flash", "type":"shell", "command":"./tools/idf.ps1 -p ${input:serialPort} flash", "problemMatcher":[]},
+    {"label":"Airstick: web tester", "type":"shell", "command":"python -m http.server 8000 --bind 127.0.0.1 --directory webtest", "problemMatcher":[]}
+  ],
+  "inputs": [{"id":"serialPort", "type":"promptString", "description":"ESP32 programming serial port (for example COM7)"}]
+}

@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Airstick · Controller monitor</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0c121b; color: #e7eef8; --muted: #9cacc2; --line: #29394e; --green: #5be3b0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1400px; margin: auto; padding: 24px; }
+    header { display: flex; justify-content: space-between; gap: 20px; align-items: center; }
+    .eyebrow { color: var(--green); text-transform: uppercase; letter-spacing: .18em; font-size: 12px; font-weight: 700; }
+    h1 { font-size: clamp(26px, 4vw, 40px); margin: 8px 0 12px; letter-spacing: -.04em; }
+    h2 { margin: 0; font-size: 19px; overflow-wrap: anywhere; }
+    h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 0 0 20px; }
+    p { color: var(--muted); line-height: 1.6; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 30px; padding: 9px 14px; white-space: nowrap; font-size: 13px; }
+    .badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    #notice { border-left: 3px solid #88b6ff; padding: 10px 16px; background: #141f30; margin: 20px 0; }
+    #controllers { display: grid; gap: 24px; }
+    .panel { background: #131e2c; border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+    .empty { text-align: center; padding: 70px 24px; border-style: dashed; }
+    .empty svg { width: 70px; stroke: var(--green); fill: none; stroke-width: 2; margin-bottom: 20px; }
+    .panel-head { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .meta { font: 12px ui-monospace, monospace; color: var(--muted); margin-top: 9px; line-height: 1.6; }
+    .layout { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(300px, 1fr); gap: 30px; }
+    .sticks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .stick { min-width: 0; }
+    .radar { display: block; width: 75%; margin-inline: auto; background: #0c1521; border: 1px solid var(--line); border-radius: 10px; }
+    .radar .grid { stroke: #293b51; stroke-width: 1; fill: none; }
+    .radar .vector { stroke: #5be3b080; stroke-width: 2; }
+    .radar .dot { fill: var(--green); stroke: #c9ffeb; stroke-width: 1.5; }
+    .stick-name { font-size: 13px; margin: 0 0 10px; }
+    .coords { font: 12px ui-monospace, monospace; text-align: center; color: var(--green); margin: 10px 0; }
+    select { max-width: 100%; background: #0c1521; color: #e7eef8; border: 1px solid #40536c; border-radius: 5px; padding: 5px; font: inherit; }
+    select:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    label { font-size: 12px; color: var(--muted); }
+    .selector-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .profile { margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .axis-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; row-gap: 16px; }
+    .axis { min-width: 0; }
+    .axis-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: 13px; }
+    .axis-head output { font: 13px ui-monospace, monospace; color: var(--green); min-width: 60px; text-align: right; }
+    .axis-head select { font-size: 11px; margin-left: auto; }
+    .track { position: relative; height: 24px; margin: 7px 7px 0; }
+    .track::before { content: ''; position: absolute; top: 11px; width: 100%; height: 2px; background: #435570; }
+    .mark { position: absolute; top: 7px; width: 1px; height: 10px; background: #60748c; }
+    .switch-segment { position: absolute; top: 4px; height: 16px; border-radius: 4px; background: #5be3b00c; border: 1px solid #5be3b026; }
+    .switch-segment.active { background: #5be3b04d; border-color: #5be3b099; box-shadow: 0 0 9px #5be3b018; }
+    .switch-state { color: var(--green); font: 11px ui-monospace, monospace; text-align: right; margin-top: 5px; }
+    .tick { position: absolute; top: 2px; height: 20px; width: 4px; border-radius: 2px; background: var(--green); transform: translateX(-50%); }
+    .limits { display: flex; justify-content: space-between; color: var(--muted); font: 10px ui-monospace, monospace; }
+    .buttons-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .buttons { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+    .button-cell { padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: #0c1521; font: 12px ui-monospace, monospace; }
+    .button-cell .lamp { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #4d5b6e; margin-right: 7px; }
+    .button-cell.on { background: #173b34; border-color: var(--green); }
+    .button-cell.on .lamp { background: var(--green); box-shadow: 0 0 10px #5be3b060; }
+    details { margin-top: 24px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    summary { cursor: pointer; color: #c5d5eb; }
+    code { color: #c5d5eb; }
+    footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 760px) { main { padding: 24px 14px; } header, .panel-head { align-items: flex-start; flex-direction: column; } .layout { grid-template-columns: 1fr; } .panel { padding: 18px; } }
+    @media (max-width: 440px) { .buttons { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div><div class="eyebrow">Airstick / Bench tools</div><h1>Controller monitor</h1></div>
+    <div class="badge" id="count" role="status">0 controllers</div>
+  </header>
+  <p>Live stick positions, axes and switches from your ESP32/RP2 or other game controllers.</p>
+  <p id="notice" role="status" hidden></p>
+  <section id="empty" class="panel empty">
+    <svg viewBox="0 0 80 60" aria-hidden="true"><path d="M24 15h32c10 0 17 28 12 33-5 5-14-8-18-8H30c-4 0-13 13-18 8-5-5 2-33 12-33Z"/><path d="M26 23v14m-7-7h14"/><circle cx="53" cy="26" r="2"/><circle cx="60" cy="33" r="2"/></svg>
+    <h2>Connect a controller</h2>
+    <p>Plug in the USB receiver, then move a stick or press a button.<br>Every controller made available by your browser gets its own panel.</p>
+  </section>
+  <div id="controllers"></div>
+  <details>
+    <summary>Setup, channel mapping &amp; browser limitations</summary>
+    <ul>
+      <li>Serve this page from localhost or HTTPS. From the project folder run <code>python -m http.server 8000 --bind 127.0.0.1 --directory webtest</code>, then open <code>http://localhost:8000/showjoystick.html</code>.</li>
+      <li>The Gamepad API lists only game controllers exposed by your browser and OS. It cannot enumerate arbitrary HID devices. If a device is missing, check Windows <code>joy.cpl</code>, focus this page, and press a controller button.</li>
+      <li>Axis numbers are browser indices, starting at 0. Button labels start at 1. Browser ordering may differ from the HID descriptor; move each control separately to confirm it.</li>
+      <li>Airstick Mode 2 is the default plot preset. Left stick uses axis 3 (yaw) and axis 2 (throttle); right uses axis 0 (roll) and axis 1 (pitch). Axes 5 and 6 are three-position switches; axes 4 and 7 are two-position switches. Missing axes are left unassigned. Adjust the selectors and Y inversion to match the actual device.</li>
+      <li>Axes always display their raw normalized values. The API cannot identify multi-step switches. The preset supplies switch types, or you can select them manually. Switch bars highlight the segment nearest to an evenly spaced switch position; the tick and number still show the original input.</li>
+      <li>Button boxes show only their name and status dot, lighting up when pressed or reporting a nonzero value. Only the first eight reported buttons appear initially. Activity or a value change on any later button reveals all reported buttons (including B9–B24 on a 24-button controller) until disconnect or reload. Airstick CH9–16 use button pairs 1/2 through 15/16 for low/high, with neither pressed at center.</li>
+      <li>Display updates follow the browser animation rate, not the radio packet rate. A connected USB device does not prove that its radio link is active. Test firmware failsafe by switching off the transmitter and watching for neutral axes, minimum throttle, and released buttons.</li>
+      <li>No values are sent to a server or saved. Plot selections reset when the page reloads or the controller disconnects.</li>
+    </ul>
+  </details>
+  <footer>Gamepad API · Raw input · No calibration or filtering applied</footer>
+</main>
+<script>
+'use strict';
+(() => {
+  const panels = new Map();
+  const container = document.getElementById('controllers');
+  const empty = document.getElementById('empty');
+  const notice = document.getElementById('notice');
+  const count = document.getElementById('count');
+  const clamp = (v, min = -1, max = 1) => Math.max(min, Math.min(max, Number.isFinite(v) ? v : 0));
+  const format = v => (v >= 0 ? '+' : '') + v.toFixed(3);
+  const element = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  function options(select, entries) {
+    for (const [value, label] of entries) {
+      const option = element('option', '', label);
+      option.value = value;
+      select.append(option);
+    }
+  }
+  function labeledControl(parent, text, control) {
+    const label = element('label', '', text + ' ');
+    label.append(control);
+    parent.append(label);
+  }
+  function createStick(parent, axisCount, title, x, y) {
+    const section = element('div', 'stick');
+    section.append(element('div', 'stick-name', title));
+    // Static SVG only; all device-supplied strings use textContent.
+    section.insertAdjacentHTML('beforeend', `<svg class="radar" viewBox="0 0 200 200" role="img" aria-label="${title} position">
+      <g class="grid"><path d="M100 8V192M8 100H192M54 8V192M146 8V192M8 54H192M8 146H192"/>
+      <circle cx="100" cy="100" r="46"/><circle cx="100" cy="100" r="92"/></g>
+      <line class="vector" x1="100" y1="100" x2="100" y2="100"/><circle class="dot" cx="100" cy="100" r="5"/></svg>`);
+    const coords = element('div', 'coords');
+    section.append(coords);
+    const controls = element('div', 'selector-row');
+    const sx = element('select'), sy = element('select'), invert = element('input');
+    invert.type = 'checkbox';
+    const entries = [['-1', 'None'], ...Array.from({ length: axisCount }, (_, i) => [String(i), `Axis ${i}`])];
+    options(sx, entries); options(sy, entries);
+    sx.value = String(x); sy.value = String(y);
+    labeledControl(controls, 'X', sx); labeledControl(controls, 'Y', sy);
+    labeledControl(controls, 'Invert Y', invert);
+    section.append(controls); parent.append(section);
+    return { sx, sy, invert, coords, dot: section.querySelector('.dot'), vector: section.querySelector('.vector'), svg: section.querySelector('svg') };
+  }
+  function createAxis(parent, index) {
+    const row = element('div', 'axis');
+    const head = element('div', 'axis-head');
+    head.append(element('span', '', `Axis ${index}`));
+    const mode = element('select');
+    mode.setAttribute('aria-label', `Axis ${index} display type`);
+    options(mode, [['0', 'Analog / unknown'], ['2', '2-step switch'], ['3', '3-step switch'], ['5', '5-step switch']]);
+    const value = element('output'); head.append(mode, value);
+    const track = element('div', 'track');
+    const segments = element('span');
+    const markers = element('span');
+    const tick = element('span', 'tick');
+    const state = element('div', 'switch-state');
+    track.append(segments, markers, tick);
+    function setMarks() {
+      const switchSteps = Number(mode.value);
+      const steps = switchSteps || 3;
+      segments.replaceChildren();
+      state.hidden = !switchSteps;
+      markers.replaceChildren();
+      for (let i = 0; i < steps; i++) {
+        const mark = element('span', 'mark'); mark.style.left = `${i / (steps - 1) * 100}%`; markers.append(mark);
+        if (switchSteps) {
+          const segment = element('span', 'switch-segment');
+          const start = Math.max(0, (i - 0.5) / (steps - 1)) * 100;
+          const end = Math.min(1, (i + 0.5) / (steps - 1)) * 100;
+          segment.style.left = `calc(${start}% + 2px)`;
+          segment.style.width = `calc(${end - start}% - 4px)`;
+          segments.append(segment);
+        }
+      }
+    }
+    mode.addEventListener('change', setMarks); setMarks();
+    const limits = element('div', 'limits');
+    limits.append(element('span', '', '−1'), element('span', '', '0'), element('span', '', '+1'));
+    row.append(head, track, limits, state); parent.append(row);
+    return { value, tick, mode, setMarks, segments, state };
+  }
+  function createPanel(gp) {
+    const root = element('article', 'panel');
+    root.setAttribute('aria-label', `Controller ${gp.index + 1}: ${gp.id}`);
+    const head = element('div', 'panel-head'), identity = element('div');
+    identity.append(element('h2', '', gp.id || 'Unnamed controller'));
+    identity.append(element('div', 'meta', `SLOT ${gp.index} · ${gp.axes.length} AXES · ${gp.buttons.length} BUTTONS · ${gp.mapping || 'unmapped'} mapping`));
+    head.append(identity, element('span', 'badge', 'USB / OS connected'));
+    root.append(head);
+    const layout = element('div', 'layout'), plotArea = element('section'), axisArea = element('section');
+    plotArea.append(element('h3', '', 'Stick positions'));
+    const profileRow = element('div', 'profile'), profile = element('select');
+    options(profile, [['raw', 'Axis pairs'], ['airstick', 'Airstick · Mode 2']]);
+    profile.value = 'airstick';
+    labeledControl(profileRow, 'Plot preset', profile);
+    plotArea.append(profileRow);
+    const plots = element('div', 'sticks');
+    const sticks = [];
+    if (gp.axes.length) sticks.push(createStick(plots, gp.axes.length, 'Stick 1 / left', 0, gp.axes.length > 1 ? 1 : -1));
+    if (gp.axes.length > 2) sticks.push(createStick(plots, gp.axes.length, 'Stick 2 / right', 2, gp.axes.length > 3 ? 3 : -1));
+    if (!gp.axes.length) plots.append(element('p', '', 'This controller exposes no axes.'));
+    function preset() {
+      const airstick = profile.value === 'airstick';
+      sticks.forEach((stick, i) => {
+        const pair = airstick ? (i === 0 ? [3, 2] : [0, 1]) : [i * 2, i * 2 + 1];
+        stick.sx.value = String(pair[0] < gp.axes.length ? pair[0] : -1);
+        stick.sy.value = String(pair[1] < gp.axes.length ? pair[1] : -1);
+        stick.invert.checked = airstick;
+      });
+      axes.forEach((axis, i) => {
+        axis.mode.value = airstick ? ({ 4: '2', 5: '3', 6: '3', 7: '2' }[i] || '0') : '0';
+        axis.setMarks();
+      });
+    }
+    profile.addEventListener('change', preset);
+    plotArea.append(plots);
+    axisArea.append(element('h3', '', 'Axes / switch channels'));
+    const axisGrid = element('div', 'axis-grid');
+    axisArea.append(axisGrid);
+    const axes = gp.axes.map((_, i) => {
+      const axis = createAxis(axisGrid, i);
+      // Read down each group of four: 0–3 at left, 4–7 at right.
+      const row = axisGrid.lastElementChild;
+      row.style.gridColumn = String(Math.floor(i / 4) % 2 + 1);
+      row.style.gridRow = String(Math.floor(i / 8) * 4 + i % 4 + 1);
+      return axis;
+    });
+    preset();
+    if (!axes.length) axisArea.append(element('p', '', 'No analog axes reported.'));
+    layout.append(plotArea, axisArea); root.append(layout);
+    const buttonArea = element('section', 'buttons-section');
+    buttonArea.append(element('h3', '', 'Buttons'));
+    const grid = element('div', 'buttons');
+    const buttons = gp.buttons.map((_, i) => {
+      const cell = element('div', 'button-cell');
+      cell.append(element('span', 'lamp'), element('span', '', `B${i + 1}`));
+      cell.hidden = i >= 8;
+      grid.append(cell);
+      return { cell, previousValue: clamp(gp.buttons[i].value, 0, 1) };
+    });
+    if (!buttons.length) grid.append(element('p', '', 'No buttons reported.'));
+    buttonArea.append(grid); root.append(buttonArea); container.append(root);
+    return { root, id: gp.id, mapping: gp.mapping, axes, sticks, buttons, expandedButtons: false };
+  }
+  function update(panel, gp) {
+    panel.axes.forEach((axis, i) => {
+      const v = clamp(gp.axes[i]); axis.value.textContent = format(v); axis.tick.style.left = `${(v + 1) * 50}%`;
+      const steps = Number(axis.mode.value);
+      if (steps) {
+        const position = Math.round((v + 1) / 2 * (steps - 1));
+        Array.from(axis.segments.children).forEach((segment, j) => segment.classList.toggle('active', j === position));
+        axis.state.textContent = `Position ${position + 1} / ${steps}`;
+      }
+    });
+    panel.sticks.forEach(stick => {
+      const x = clamp(gp.axes[Number(stick.sx.value)]);
+      const rawY = clamp(gp.axes[Number(stick.sy.value)]);
+      const y = rawY * (stick.invert.checked ? -1 : 1);
+      const cx = 100 + x * 92, cy = 100 + y * 92;
+      stick.dot.setAttribute('cx', cx); stick.dot.setAttribute('cy', cy);
+      stick.vector.setAttribute('x2', cx); stick.vector.setAttribute('y2', cy);
+      stick.coords.textContent = `X ${format(x)} / Y ${format(rawY)}`;
+      stick.svg.setAttribute('aria-label', `Stick position X ${format(x)}, displayed Y ${format(y)}`);
+    });
+    panel.buttons.forEach((button, i) => {
+      const state = gp.buttons[i], value = clamp(state.value, 0, 1);
+      const active = state.pressed || value > 0;
+      if (i >= 8 && (active || value !== button.previousValue)) panel.expandedButtons = true;
+      button.previousValue = value;
+      button.cell.classList.toggle('on', active);
+      button.cell.setAttribute('aria-label', `Button ${i + 1}: ${active ? 'active' : 'inactive'}`);
+    });
+    panel.buttons.forEach((button, i) => { button.cell.hidden = i >= 8 && !panel.expandedButtons; });
+  }
+  function poll() {
+    try {
+      if (!window.isSecureContext) throw new Error('Use localhost or HTTPS to access controllers. See setup instructions below.');
+      if (typeof navigator.getGamepads !== 'function') throw new Error('This browser does not support the Gamepad API. Try a current Chrome, Edge, or Firefox browser.');
+      const pads = Array.from(navigator.getGamepads()).filter(gp => gp && gp.connected);
+      const present = new Set(pads.map(gp => gp.index));
+      for (const [index, panel] of panels) {
+        if (!present.has(index)) { panel.root.remove(); panels.delete(index); }
+      }
+      for (const gp of pads) {
+        let panel = panels.get(gp.index);
+        if (panel && (panel.id !== gp.id || panel.mapping !== gp.mapping || panel.axes.length !== gp.axes.length || panel.buttons.length !== gp.buttons.length)) {
+          panel.root.remove(); panels.delete(gp.index); panel = null;
+        }
+        if (!panel) { panel = createPanel(gp); panels.set(gp.index, panel); }
+        update(panel, gp);
+      }
+      empty.hidden = pads.length > 0;
+      count.textContent = `${pads.length} controller${pads.length === 1 ? '' : 's'}`;
+      notice.hidden = true;
+    } catch (error) {
+      for (const panel of panels.values()) panel.root.remove();
+      panels.clear(); empty.hidden = false; count.textContent = 'API unavailable';
+      notice.hidden = false;
+      notice.textContent = error.name === 'SecurityError' ? 'Controller access is blocked by browser policy. Open this page directly on localhost or HTTPS, outside an embedded frame.' : error.message;
+    }
+  }
+  function frame() { poll(); requestAnimationFrame(frame); }
+  window.addEventListener('gamepadconnected', poll);
+  window.addEventListener('gamepaddisconnected', poll);
+  document.addEventListener('visibilitychange', poll);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

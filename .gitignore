@@ -1,0 +1,17 @@
+# ESP-IDF generated output and local configuration
+build/
+dist/
+managed_components/
+sdkconfig
+sdkconfig.old
+.cache/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+tmp/
+# OS/editor temporary files
+Thumbs.db
+.DS_Store
+*.swp

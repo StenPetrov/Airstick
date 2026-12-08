@@ -1,0 +1,9 @@
+{
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "editor.tabSize": 4,
+  "[json]": { "editor.tabSize": 2 },
+  "[markdown]": { "files.trimTrailingWhitespace": false },
+  "files.exclude": { "**/__pycache__": true },
+  "search.exclude": { "**/build": true, "**/managed_components": true }
+}

@@ -1,0 +1,51 @@
+[
+  {
+    "file": "ESP32-S3-Zero-Schematic.pdf",
+    "source_url": "https://files.waveshare.com/wiki/ESP32-S3-Zero/ESP32-S3-Zero-Sch.pdf",
+    "retrieved": "2026-12-07",
+    "bytes": 299106,
+    "sha256": "4bbdae93cde588eb87e20d7cda5b38fb729444d55cae0b579b329f23f0d69503"
+  },
+  {
+    "file": "ESP32-S3-Datasheet.pdf",
+    "source_url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf",
+    "retrieved": "2026-12-07",
+    "bytes": 1098115,
+    "sha256": "2d5a7cb7fd559d8d972bd88db32669c0196d23f22d7afaafb0f63d099b589a3f"
+  },
+  {
+    "file": "ESP32-S3-Technical-Reference-Manual.pdf",
+    "source_url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3_technical_reference_manual_en.pdf",
+    "retrieved": "2026-12-07",
+    "bytes": 15215232,
+    "sha256": "4484bf8a69035ec42a731c58c64ada6fbd1f1618c5559409f134d9ea083f444f"
+  },
+  {
+    "file": "RadioMaster-RP2-User-Manual.pdf",
+    "source_url": "https://cdn.shopify.com/s/files/1/0609/8324/7079/files/RP2_User_Manual.pdf?v=1722923303",
+    "retrieved": "2026-12-07",
+    "bytes": 482610,
+    "sha256": "40b1d45eda04d433726574fc2377c75732c528600429244ee56e5f9a76bb40f2"
+  },
+  {
+    "file": "RadioMaster-Pocket-User-Manual.pdf",
+    "source_url": "https://cdn.shopify.com/s/files/1/0701/8066/7584/files/Pocket_A1.8.pdf?v=1770617495",
+    "retrieved": "2026-12-07",
+    "bytes": 1041649,
+    "sha256": "ebc304535e962f6e3caa0077ce97543a7ac69fe13bd8c0d541cc902c2b0efd59"
+  },
+  {
+    "file": "USB-HID-1.11.pdf",
+    "source_url": "https://www.usb.org/sites/default/files/hid1_11.pdf",
+    "retrieved": "2026-12-07",
+    "bytes": 1031484,
+    "sha256": "206272dacaf01ff34beda038b8ed59abbb02f028394896345c393bc026795d36"
+  },
+  {
+    "file": "USB-HID-Usage-Tables-1.7.pdf",
+    "source_url": "https://www.usb.org/sites/default/files/hut1_7.pdf",
+    "retrieved": "2026-12-07",
+    "bytes": 4528416,
+    "sha256": "65e85bd8cb146a7ee5c905bf5ab0a12a6d6925d1c866bad609a772fbdfeb8df5"
+  }
+]
